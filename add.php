@@ -1,19 +1,19 @@
 <?php
-
+// add.php
 require_once("includes/connect_to_mysql.php");
+require_once("includes/functions.php"); // Load our versioned function
 
 if (isset($_POST['submit'])) {
-    $name = mysqli_real_escape_string($connection, $_POST['item_name']);
-    $category = mysqli_real_escape_string($connection, $_POST['category']);
-    $price = mysqli_real_escape_string($connection, $_POST['price']);
-
-    $insert_query = "INSERT INTO menu_items (item_name, category, price) VALUES ('$name', '$category', '$price')";
+    // Define the columns for the menu_items table
+    $columns = ['item_name', 'category', 'price'];
     
-    if (mysqli_query($connection, $insert_query)) {
+    // Grab the values from the HTML form
+    $values = [$_POST['item_name'], $_POST['category'], $_POST['price']];
+
+    // Call Version 2 of the function
+    if (insertRecord($connection, 'menu_items', $columns, $values)) {
         header("Location: index.php");
         exit;
-    } else {
-        echo "Error: " . mysqli_error($connection);
     }
 }
 

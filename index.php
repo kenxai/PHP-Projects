@@ -1,51 +1,46 @@
 <?php
- 
+// index.php
 require_once("includes/connect_to_mysql.php");
+require_once("includes/functions.php");
 
- 
-if (isset($_GET['delete'])) {
+// Dynamic Delete Logic
+if (isset($_GET['delete']) && isset($_GET['table'])) {
     $id = $_GET['delete'];
-    $delete_query = "DELETE FROM menu_items WHERE id=$id";
-    mysqli_query($connection, $delete_query);
+    $table = $_GET['table']; // e.g., 'menu_items' or 'employees'
+    
+    deleteRecord($connection, $table, $id);
     header("Location: index.php");
     exit;
 }
 
- 
-$query = "SELECT * FROM menu_items";
-$result = mysqli_query($connection, $query);
-
- 
 include("includes/header.php");
 ?>
 
 <div class="container">
     <a href="add.php" class="btn btn-add">+ Add New Jolly Meal</a>
+    <a href="add_employee.php" class="btn btn-add" style="background-color: #FFC72C; color: #E31837; margin-left: 10px;">+ Add New Staff</a>
+
+    <?php
+    // --- Render Menu Items ---
+    $menu_query = "SELECT * FROM menu_items";
+    $menu_result = mysqli_query($connection, $menu_query);
+    $menu_headers = ['ID', 'Item Name', 'Category', 'Price (PHP)'];
+    $menu_cols = ['id', 'item_name', 'category', 'price'];
     
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Item Name</th>
-            <th>Category</th>
-            <th>Price (PHP)</th>
-            <th>Actions</th>
-        </tr>
-        <?php while($row = mysqli_fetch_assoc($result)): ?>
-        <tr>
-            <td><?php echo $row['id']; ?></td>
-            <td><strong><?php echo htmlspecialchars($row['item_name']); ?></strong></td>
-            <td><?php echo htmlspecialchars($row['category']); ?></td>
-            <td>₱<?php echo number_format($row['price'], 2); ?></td>
-            <td>
-                <a href="edit.php?id=<?php echo $row['id']; ?>" class="btn btn-edit">Edit</a>
-                <a href="index.php?delete=<?php echo $row['id']; ?>" class="btn btn-delete" onclick="return confirm('Are you sure you want to delete this Jolly item?');">Delete</a>
-            </td>
-        </tr>
-        <?php endwhile; ?>
-    </table>
+    // Pass 'menu_items' as the 5th parameter for the action buttons
+    renderRecords($menu_result, "🐝 Jollibee Menu Inventory", $menu_headers, $menu_cols, 'menu_items');
+
+    echo "<hr style='border: 2px solid #FFC72C; margin-top: 40px;'>";
+
+    // --- Render Employees ---
+    $emp_query = "SELECT * FROM employees";
+    $emp_result = mysqli_query($connection, $emp_query);
+    $emp_headers = ['Staff ID', 'First Name', 'Last Name', 'Role', 'Assigned Shift'];
+    $emp_cols = ['id', 'first_name', 'last_name', 'role', 'shift'];
+    
+    // Pass 'employees' as the 5th parameter for the action buttons
+    renderRecords($emp_result, "🧑‍🍳 Jollibee Staff Directory", $emp_headers, $emp_cols, 'employees');
+    ?>
 </div>
 
-<?php 
-
-include("includes/footer.php"); 
-?>
+<?php include("includes/footer.php"); ?>
